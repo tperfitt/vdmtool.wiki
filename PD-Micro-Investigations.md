@@ -30,5 +30,23 @@ In order to put an Apple Silicon Mac into DFU mode, a specific timing and key co
 
 USB-C has the ability to manage power direction (if a device requires power or provides power and at what voltage. To do this, it uses a protocol called USB-PD. To use USB-PD, USB-C has two lines (CC1 and CC2) that determine cable orientation, initial setup for host or device, and communications for increase voltage requests. USB-PD also provides for custom messages called Vendor Defined Messages, or VDM for short. Apple has defined messages for controlling Apple devices over USB-PD and this protocol is called ACE. There is some indepth writeups [here](https://blog.t8012.dev/ace-part-1/) and [here](https://github.com/AsahiLinux/docs/wiki/HW:USB-PD). 
 
+The ardunio sketch and associated library is able to communicate the ACE messages. There are 2 very interesting messages:
+
+1. Reboot: 5AC8012,0105,80000000
+2. DFU: 5AC8012,0106,80010000
+
+The pdmicro sketch sends the DFU command when the port goes into ready state:
 
 
+	case STATE_READY: {
+		enter_dfu();
+		delay(5000);
+		STATE(IDLE);
+		break;
+	}
+	
+The enter DFU sends the hex code:
+
+	uint32_t vdm[] = { 0x5AC8012, 0x0106, 0x80010000 };
+	int hdr = PD_HEADER(PD_DATA_VENDOR_DEF, 1, 1, 0, sizeof(vdm) / 4, PD_REV20, 0);
+	fusb302_tcpm_transmit(0, TCPC_TX_SOP_DEBUG_PRIME_PRIME, hdr, vdm);
