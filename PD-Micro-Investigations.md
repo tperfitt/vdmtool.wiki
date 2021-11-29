@@ -7,7 +7,7 @@ In order to put an Apple Silicon Mac into DFU mode, a specific timing and key co
 ## Parts Need
 
 1. [PD Micro](https://www.crowdsupply.com/ryan-ma/pd-micro): This is a Ardunio Leonardo compatible device with a 32U4 processor and a [FUSB302](https://www.mouser.com/datasheet/2/149/FUSB302-769336.pdf) Controller.
-	2. 5V Power Supply. You can use a 5V pin from the Raspberry PI or a 5V power supply.
+2. 5V Power Supply. You can use a 5V pin from the Raspberry PI or a 5V power supply.
 2. (Optional) [Raspberry PI 4](https://www.raspberrypi.com/products/raspberry-pi-4-model-b/): This is used to connect to the serial pins on the PD Micro and to provide power the Ardunio. 
 3. (Optional. Only need if connecting Raspberry PI for debug) Resistors. 3.3k and 1.6k. These resistors are used to drop the voltage from 5V to 3.3V to protect the PI in case the Arduino pulls the pin to 5V. See this [forum post](https://forums.raspberrypi.com/viewtopic.php?t=83858) for more information. 
 
@@ -50,3 +50,37 @@ The enter DFU sends the hex code:
 	uint32_t vdm[] = { 0x5AC8012, 0x0106, 0x80010000 };
 	int hdr = PD_HEADER(PD_DATA_VENDOR_DEF, 1, 1, 0, sizeof(vdm) / 4, PD_REV20, 0);
 	fusb302_tcpm_transmit(0, TCPC_TX_SOP_DEBUG_PRIME_PRIME, hdr, vdm);
+
+## Debug Interface
+
+When programming the PD Micro and send messages via the USB-C port to an attached mac, it is not possible to use the USB-C connector for debug information and to send commands interactively. To get a serial port connection, the UART Transmit (TX) and Receive (RX) pins can be connected between the PD-Micro and a Raspberry PI (or any device that has a serial port). The connections are as follows:
+
+### Serial:
+    Pin 8 RPi (TXD) to Pin 0 (PD2) PDMicro (RX) (dropped voltage with a divider)
+	Pin 10 RPi (RXD) to Pin 1 (PD3) PDMicro (TX)
+
+### Power:
+	Pin 2 RPi (5V) to pin VBUS PDMicro (5v)
+	Pin 6 RPi (GND) to pin GND PDMicro (GND)
+	
+NOTE: The RX pin on the Arduino is held at 5 Volts even when it is not initialized. This could cause damage to the TX pin on the Raspberry PI. To drop the voltage, use a simple voltage divider. 
+
+To connect a voltage divider, connect the two resistors together. On the 3.3k resistor, connect the other end GND on the PD Micro. On the other end of the 1.6k resistor, connect to the TX pin on the PD Micro. The RX pin on the PI is then connected to where the resistors are connect together. It would look something like this:
+
+![UART between PD Micro and RPi](https://oscarliang.com/ctt/uploads/2013/05/arduino-raspberry-pi-serial-connect-schematics.jpg)
+
+(see this [post](https://oscarliang.com/raspberry-pi-and-arduino-connected-serial-gpio/) for more info).
+
+Now that the serial port is connected to the PI, SSH into the PI and install minicom. Start up minicom and select the serial port (usually something like /dev/ttyS0) and set the baud rate to 50,000 (8N1). Linefeeds are usually wrong so press command-A then U to change the line endings. You should then see the debug output.
+
+### Send Other Commands
+
+To send other commands, comment out the #define AUTODFU line and flash the PD Micro with the updated firmware. Once it has been updated, you can then copy and paste different ACE commands:
+
+#### Reboot
+
+5AC8012,0105,80000000
+#### DFU
+
+5AC8012,0106,80010000
+
