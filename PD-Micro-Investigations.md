@@ -88,4 +88,4 @@ To send other commands, comment out the #define AUTODFU line and flash the PD Mi
 
 I originally tweeted by findings as I investigated. 
 
-<blockquote class="twitter-tweet"><p lang="en" dir="ltr">New arduino board with USB-PD arrives today! Hope to learn a lot and perhaps get it to put an M1 mac into DFU mode programatically. It has FUSB302 onboard and a ATmega32U4!<a href="https://t.co/eqOa6jp0Oe">https://t.co/eqOa6jp0Oe</a></p>&mdash; timo (@tperfitt) <a href="https://twitter.com/tperfitt/status/1461732764865155083?ref_src=twsrc%5Etfw">November 19, 2021</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+<blockquote class="twitter-tweet"><p lang="en" dir="ltr">New arduino board with USB-PD arrives today! Hope to learn a lot and perhaps get it to put an M1 mac into DFU mode programatically. It has FUSB302 onboard and a ATmega32U4!<a href="https://t.co/eqOa6jp0Oe">https://t.co/eqOa6jp0Oe</a></p>&mdash; timo (@tperfitt) <a href="https://twitter.com/tperfitt/status/1461732764865155083?ref_src=twsrc%5Etfw">November 19, 2021</a></blockquote> 
